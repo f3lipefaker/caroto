@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Paulo Caroto 🤖💸</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #efeae2;
+            background-image: url('https://user-images.githubusercontent.com/15075759/28719144-86dc0f70-73b1-11e7-911d-60d70fcded21.png');
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .chat-container {
+            width: 100%;
+            max-width: 450px;
+            height: 90vh;
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .chat-header {
+            background-color: #008069;
+            color: white;
+            padding: 10px 16px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            background-color: #e2e8f0;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 20px;
+        }
+
+        .user-info h2 {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .user-info p {
+            font-size: 12px;
+            color: #d1f4cc;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .message {
+            max-width: 75%;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 14.5px;
+            line-height: 1.4;
+            position: relative;
+            box-shadow: 0 1px 1px rgba(0,0,0,0.05);
+        }
+
+        .message.incoming {
+            background-color: #fff;
+            align-self: flex-start;
+            border-top-left-radius: 0;
+        }
+
+        .message.outgoing {
+            background-color: #d9fdd3;
+            align-self: flex-end;
+            border-top-right-radius: 0;
+        }
+
+        .time {
+            font-size: 10px;
+            color: #667781;
+            text-align: right;
+            margin-top: 4px;
+            display: block;
+        }
+
+        /* Campo de Input Real do WhatsApp */
+        .chat-input-area {
+            background-color: #f0f2f5;
+            padding: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-top: 1px solid #e1e1e1;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 10px 15px;
+            border-radius: 20px;
+            border: none;
+            outline: none;
+            font-size: 15px;
+            background-color: white;
+        }
+
+        .btn-send {
+            background-color: #00a884;
+            color: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-weight: bold;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .btn-send:hover {
+            background-color: #008069;
+        }
+
+        .typing {
+            font-style: italic;
+            color: #008069 !important;
+        }
+    </style>
+</head>
+<body>
+
+<div class="chat-container">
+    <div class="chat-header">
+        <div class="avatar">😎</div>
+        <div class="user-info">
+            <h2>Paulo (Caroto)</h2>
+            <p id="status">online</p>
+        </div>
+    </div>
+
+    <div class="chat-messages" id="chatBox">
+        <div class="message incoming">
+            Fala caroto! Beleza? E aí, o que manda?
+            <span class="time">12:00</span>
+        </div>
+    </div>
+
+    <!-- Digitação Livre -->
+    <div class="chat-input-area">
+        <input type="text" id="userInput" class="chat-input" placeholder="Digite uma mensagem para o Paulo..." onkeypress="verificarEnter(event)">
+        <button class="btn-send" onclick="enviarMensagem()">➔</button>
+    </div>
+</div>
+
+<script>
+    const chatBox = document.getElementById('chatBox');
+    const userInput = document.getElementById('userInput');
+    const statusTxt = document.getElementById('status');
+
+    // Lista de malandragens que ele responde dependendo do que você digita
+    const respostasDoPaulo = [
+        "Pô caroto, falando nisso, tá sabendo de alguém querendo comprar um pneu meia-vida? Consigo baratinho pra ti, só precisa de uma fita isolante ali e roda mais 10 mil km.",
+        "Me ajuda caroto, a Maria tá precisando de um xarope ali na farmácia, me passa 30 reais no PIX? Te pago depois caroto, sem falta!",
+        "E o churrasco de domingo, vai rolar? Se você comprar a carne e o carvão, eu levo a minha presença e o meu tempero secreto caroto, negócio imperdível!",
+        "Tô com uma oportunidade única aqui. Um primo meu tem um terreno que vai valorizar 300% mês que vem. Me dá 500 conto agora que eu te coloco de sócio.",
+        "Sumiu caroto! Tá me devendo uma visita... Inclusive, consegue me arrumar vintão só pra eu inteirar o uber? Te pago assim que cair minha comissão.",
+        "Calma caroto, o importante é a amizade. Mas e aquele cinquentinha que ficou pendente, você não consegue esquecer não? Semana que vem eu te pago em dobro!",
+        "Ixi caroto, a internet aqui tá ruim, não entendi bem. Mas faz um PIX de 10 reais aí pra eu comprar um salgado?"
+    ];
+
+    function rolarChat() {
+        chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function obterHoraAtual() {
+        const agora = new Date();
+        return agora.getHours().toString().padStart(2, '0') + ':' + agora.getMinutes().toString().padStart(2, '0');
+    }
+
+    function verificarEnter(event) {
+        if (event.key === 'Enter') {
+            enviarMensagem();
+        }
+    }
+
+    function enviarMensagem() {
+        const texto = userInput.value.trim();
+        if (texto === '') return;
+
+        // Mensagem do Usuário
+        const msgUsuario = document.createElement('div');
+        msgUsuario.classList.add('message', 'outgoing');
+        msgUsuario.innerHTML = `${texto} <span class="time">${obterHoraAtual()}</span>`;
+        chatBox.appendChild(msgUsuario);
+        
+        userInput.value = '';
+        rolarChat();
+
+        // Paulo pensando na malandragem...
+        statusTxt.innerText = "digitando...";
+        statusTxt.classList.add('typing');
+
+        setTimeout(() => {
+            statusTxt.innerText = "online";
+            statusTxt.classList.remove('typing');
+
+            // Lógica de resposta baseada em gatilhos
+            let respostaFinal = "";
+            const textoMinusculo = texto.toLowerCase();
+
+            if (textoMinusculo.includes('pagar') || textoMinusculo.includes('deve') || textoMinusculo.includes('dinheiro') || textoMinusculo.includes('50')) {
+                respostaFinal = "Que isso caroto, jamais esqueceria! Só tô esperando liberar um dinheiro de um rolo que eu fiz aqui. Te pago depois caroto, confia!";
+            } else if (textoMinusculo.includes('churrasco') || textoMinusculo.includes('carne') || textoMinusculo.includes('moura')) {
+                respostaFinal = "Ahhh caroto, o churrasco foi bom demais, remédio da alma! O Moura que moscou e não foi kkkk na próxima tu vai!";
+            } else if (textoMinusculo.includes('farmacia') || textoMinusculo.includes('maria') || textoMinusculo.includes('remedio')) {
+                respostaFinal = "A Maria já tá 100% caroto graças a Deus (e ao Rafael kkkk). Mas ó, agora o problema é o gás que acabou, me ajuda aí?";
+            } else {
+                // Se não tiver palavra-chave, pega uma malandragem aleatória da lista
+                const indexAleatorio = Math.floor(Math.random() * respostasDoPaulo.length);
+                respostaFinal = respostasDoPaulo[indexAleatorio];
+            }
+
+            // Exibe a resposta do Paulo
+            const msgPaulo = document.createElement('div');
+            msgPaulo.classList.add('message', 'incoming');
+            msgPaulo.innerHTML = `${respostaFinal} <span class="time">${obterHoraAtual()}</span>`;
+            chatBox.appendChild(msgPaulo);
+            rolarChat();
+
+        }, 1200);
+    }
+</script>
+
+</body>
+</html>
